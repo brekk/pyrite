@@ -1,8 +1,11 @@
+import type { FoolsError, Snapshot } from "@/Snapshot"
+
 import FilePath from "FilePath"
 import List from "List"
 import Test from "Test"
 import Wish from "Wish"
 
+import {} from "@/File"
 import Snap from "@/Snapshot"
 import _String from "@/String"
 
@@ -12,7 +15,7 @@ createSnapshotWithBaseAndTransformer :: (String -> String)
   -> String
   -> String
   -> ({} -> String)
-  -> Snap.Snapshot
+  -> Snapshot
 export createSnapshotWithBaseAndTransformer = (pathTransformer, basePath, key, camera) => pipe(
   _String.slug,
   List.append($, [basePath]),
@@ -23,8 +26,8 @@ export createSnapshotWithBaseAndTransformer = (pathTransformer, basePath, key, c
 createAsyncSnapshotWithBaseAndTransformer :: (String -> String)
   -> String
   -> String
-  -> ({} -> Wish a String)
-  -> Wish a Snap.Snapshot
+  -> ({} -> Wish Test.TestResult String)
+  -> Wish a Snapshot
 export createAsyncSnapshotWithBaseAndTransformer = (pathTransformer, basePath, key, camera) => pipe(
   _String.slug,
   List.append($, [basePath]),
@@ -35,13 +38,12 @@ export createAsyncSnapshotWithBaseAndTransformer = (pathTransformer, basePath, k
     map(Snap.create(pth)),
   )({}),
 )(key)
+createRecorder :: String -> String -> ({} -> String) -> Snapshot
 export createRecorder = createSnapshotWithBaseAndTransformer(mappend($, ".golden.txt"))
+createAsyncRecorder :: String -> String -> ({} -> Wish Test.TestResult String) -> Wish a Snapshot
 export createAsyncRecorder = createAsyncSnapshotWithBaseAndTransformer(mappend($, ".golden.txt"))
-snapshotAssertion = (bod, #[success, inner]) => do {
-  return Test.assertEquals(bod, inner)
-  // return Test.assertEquals(true, success)
-}
-_handleError :: String -> String -> Wish Snap.FoolsError a -> Wish Test.AssertionError a
+snapshotAssertion = (bod, #[success, inner]) => Test.assertEquals(bod, inner)
+_handleError :: String -> String -> Wish FoolsError a -> Wish Test.AssertionError a
 export _handleError = (pth, bod, w) => Wish.mapRej(
   where {
     Snap.CannotWrite(p, actualBody) =>
@@ -51,6 +53,7 @@ export _handleError = (pth, bod, w) => Wish.mapRej(
       Test.ErrorWithMessage("Cannot read: " ++ pth)
   },
 )(w)
+testSnapshot :: Snapshot -> Wish Test.TestResult Test.TestResult
 export testSnapshot = (snap) => {
   pth = Snap.path(snap)
   bod = Snap.body(snap)
@@ -63,6 +66,7 @@ export testSnapshot = (snap) => {
     )(snap),
   )
 }
+testAsyncSnapshot :: Wish Test.TestResult Snapshot -> Wish Test.TestResult Test.TestResult
 export testAsyncSnapshot = chain(testSnapshot)
 // because it's fun to be fun!
 export panhandle = createRecorder
