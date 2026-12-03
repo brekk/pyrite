@@ -7,9 +7,12 @@ import Snap from "@/Snapshot"
 
 
 snapshotter = Pyrite.createRecorder("./golden")
+snapshotterAsync = Pyrite.createAsyncRecorder("./golden")
 Pyrite.testSnapshot(snapshotter("record of note", () => "saved!"))
 // just aliases
 Pyrite.test(Pyrite.panhandle("./golden", "record of note2", () => "saved!"))
+Pyrite.testAsyncSnapshot(snapshotterAsync("wish of note", () => of("saved!")))
+Pyrite.testAsyncSnapshot(snapshotterAsync("wish of note2", () => of("saved!")))
 Test.test(
   "Pyrite._handleError - cannot write",
   () => pipe(

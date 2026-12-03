@@ -20,7 +20,23 @@ export createSnapshotWithBaseAndTransformer = (pathTransformer, basePath, key, c
   pathTransformer,
   Snap.create($, camera()),
 )(key)
+createAsyncSnapshotWithBaseAndTransformer :: (String -> String)
+  -> String
+  -> String
+  -> ({} -> Wish a String)
+  -> Wish a Snap.Snapshot
+export createAsyncSnapshotWithBaseAndTransformer = (pathTransformer, basePath, key, camera) => pipe(
+  _String.slug,
+  List.append($, [basePath]),
+  FilePath.joinPath,
+  pathTransformer,
+  (pth) => pipe(
+    camera,
+    map(Snap.create(pth)),
+  )({}),
+)(key)
 export createRecorder = createSnapshotWithBaseAndTransformer(mappend($, ".golden.txt"))
+export createAsyncRecorder = createAsyncSnapshotWithBaseAndTransformer(mappend($, ".golden.txt"))
 snapshotAssertion = (bod, #[success, inner]) => do {
   return Test.assertEquals(bod, inner)
   // return Test.assertEquals(true, success)
@@ -47,6 +63,8 @@ export testSnapshot = (snap) => {
     )(snap),
   )
 }
+export testAsyncSnapshot = chain(testSnapshot)
 // because it's fun to be fun!
 export panhandle = createRecorder
+export panhandleAsync = createAsyncRecorder
 export test = testSnapshot
