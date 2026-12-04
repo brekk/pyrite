@@ -26,22 +26,20 @@ export createSnapshotWithBaseAndTransformer = (pathTransformer, basePath, key, c
 createAsyncSnapshotWithBaseAndTransformer :: (String -> String)
   -> String
   -> String
-  -> ({} -> Wish Test.TestResult String)
-  -> Wish a Snapshot
+  -> ({} -> Wish e String)
+  -> Wish e Snapshot
 export createAsyncSnapshotWithBaseAndTransformer = (pathTransformer, basePath, key, camera) => pipe(
   _String.slug,
   List.append($, [basePath]),
   FilePath.joinPath,
   pathTransformer,
-  (pth) => pipe(
-    camera,
-    map(Snap.create(pth)),
-  )({}),
+  (pth) => map(Snap.create(pth), camera({})),
 )(key)
 createRecorder :: String -> String -> ({} -> String) -> Snapshot
 export createRecorder = createSnapshotWithBaseAndTransformer(mappend($, ".golden.txt"))
-createAsyncRecorder :: String -> String -> ({} -> Wish Test.TestResult String) -> Wish a Snapshot
+createAsyncRecorder :: String -> String -> ({} -> Wish e String) -> Wish e Snapshot
 export createAsyncRecorder = createAsyncSnapshotWithBaseAndTransformer(mappend($, ".golden.txt"))
+snapshotAssertion :: (Eq a, Show a) => a -> #[Boolean, a] -> Wish Test.AssertionError {}
 snapshotAssertion = (bod, #[success, inner]) => Test.assertEquals(bod, inner)
 _handleError :: String -> String -> Wish FoolsError a -> Wish Test.AssertionError a
 export _handleError = (pth, bod, w) => Wish.mapRej(
@@ -66,8 +64,15 @@ export testSnapshot = (snap) => {
     )(snap),
   )
 }
-testAsyncSnapshot :: Wish Test.TestResult Snapshot -> Wish Test.TestResult Test.TestResult
-export testAsyncSnapshot = chain(testSnapshot)
+testAsyncSnapshot :: Wish e Snapshot -> Wish Test.TestResult Test.TestResult
+export testAsyncSnapshot = (w) => Wish.bichain(
+  (_) => Test.test(
+    "pyrite: could not create snapshot",
+    (_) => Wish.bad(Test.ErrorWithMessage("could not create snapshot")),
+  ),
+  testSnapshot,
+  w,
+)
 // because it's fun to be fun!
 export panhandle = createRecorder
 export panhandleAsync = createAsyncRecorder

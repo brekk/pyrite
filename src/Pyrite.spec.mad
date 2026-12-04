@@ -6,14 +6,32 @@ import Snap from "@/Snapshot"
 
 
 
+K = (x) => () => x
 THE_PATH = "./golden"
 snapshotter = Pyrite.createRecorder(THE_PATH)
 snapshotterAsync = Pyrite.createAsyncRecorder(THE_PATH)
 Pyrite.testSnapshot(snapshotter("record of note", () => "saved!"))
 // just aliases
 Pyrite.test(Pyrite.panhandle(THE_PATH, "record of note2", () => "saved!"))
-Pyrite.testAsyncSnapshot(snapshotterAsync("wish of note", () => of("saved!")))
-Pyrite.testAsyncSnapshot(Pyrite.panhandleAsync(THE_PATH, "wish of note3", () => of("saved!")))
+Pyrite.testAsyncSnapshot(
+  snapshotterAsync(
+    "wish of note",
+    () => pipe(
+      of,
+      Wish.mapRej(() => {}),
+    )("saved!"),
+  ),
+)
+Pyrite.testAsyncSnapshot(
+  Pyrite.panhandleAsync(
+    THE_PATH,
+    "wish of note3",
+    () => pipe(
+      Wish.good,
+      Wish.mapRej(() => {}),
+    )("saved!"),
+  ),
+)
 Test.test(
   "Pyrite._handleError - cannot write",
   () => pipe(
