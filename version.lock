@@ -1,12 +1,12 @@
 {
-  "buildHash": "59d4f54c186a3a1d94479d4a5757652f",
+  "buildHash": "a9938a4af64443dd507ceb3261a35dd9",
   "jsApi": {
     "apiInstances": [],
     "apiAliases": {},
     "apiInterfaces": {},
     "apiNames": {
-      "panhandleAsync": "String -> String -> ({} -> Wish TestResult String) -> Wish TestResult Snapshot",
-      "testAsyncSnapshot": "Wish TestResult Snapshot -> Wish TestResult TestResult",
+      "panhandleAsync": "String -> String -> ({} -> Wish a String) -> Wish a Snapshot",
+      "testAsyncSnapshot": "Wish a Snapshot -> Wish TestResult TestResult",
       "createSnapshotWithBaseAndTransformer": "(String -> String) -> String -> String -> ({} -> String) -> Snapshot",
       "src/Snapshot.mad#exists": "Snapshot -> Wish a Boolean",
       "src/Snapshot.mad#resnap": "Snapshot -> Wish FoolsError #[Boolean, String]",
@@ -15,7 +15,7 @@
       "src/Snapshot.mad#equals": "String -> Snapshot -> Boolean",
       "src/Snapshot.mad#setPath": "String -> Snapshot -> Snapshot",
       "src/String.mad#ensureNewline": "String -> String",
-      "createAsyncRecorder": "String -> String -> ({} -> Wish TestResult String) -> Wish TestResult Snapshot",
+      "createAsyncRecorder": "String -> String -> ({} -> Wish a String) -> Wish a Snapshot",
       "createRecorder": "String -> String -> ({} -> String) -> Snapshot",
       "src/File.mad#writeFileWithRecursivePath": "Boolean -> String -> String -> Wish String String",
       "src/File.mad#writeFile": "String -> String -> Wish String String",
@@ -26,7 +26,7 @@
       "src/Snapshot.mad#checkCorrect": "Snapshot -> Wish FoolsError #[Boolean, String]",
       "src/Snapshot.mad#create": "String -> String -> Snapshot",
       "src/Snapshot.mad#setBody": "String -> Snapshot -> Snapshot",
-      "createAsyncSnapshotWithBaseAndTransformer": "(String -> String) -> String -> String -> ({} -> Wish TestResult String) -> Wish TestResult Snapshot",
+      "createAsyncSnapshotWithBaseAndTransformer": "(String -> String) -> String -> String -> ({} -> Wish a String) -> Wish a Snapshot",
       "src/Snapshot.mad#_modbod": "(String -> String -> a) -> String -> Snapshot -> a",
       "src/String.mad#slug": "String -> String",
       "panhandle": "String -> String -> ({} -> String) -> Snapshot",
@@ -49,8 +49,8 @@
     "apiAliases": {},
     "apiInterfaces": {},
     "apiNames": {
-      "panhandleAsync": "String -> String -> ({} -> Wish TestResult String) -> Wish TestResult Snapshot",
-      "testAsyncSnapshot": "Wish TestResult Snapshot -> Wish TestResult TestResult",
+      "panhandleAsync": "String -> String -> ({} -> Wish a String) -> Wish a Snapshot",
+      "testAsyncSnapshot": "Wish a Snapshot -> Wish TestResult TestResult",
       "createSnapshotWithBaseAndTransformer": "(String -> String) -> String -> String -> ({} -> String) -> Snapshot",
       "src/Snapshot.mad#exists": "Snapshot -> Wish a Boolean",
       "src/Snapshot.mad#resnap": "Snapshot -> Wish FoolsError #[Boolean, String]",
@@ -59,7 +59,7 @@
       "src/Snapshot.mad#equals": "String -> Snapshot -> Boolean",
       "src/Snapshot.mad#setPath": "String -> Snapshot -> Snapshot",
       "src/String.mad#ensureNewline": "String -> String",
-      "createAsyncRecorder": "String -> String -> ({} -> Wish TestResult String) -> Wish TestResult Snapshot",
+      "createAsyncRecorder": "String -> String -> ({} -> Wish a String) -> Wish a Snapshot",
       "createRecorder": "String -> String -> ({} -> String) -> Snapshot",
       "src/File.mad#writeFileWithRecursivePath": "Boolean -> String -> String -> Wish String String",
       "src/File.mad#writeFile": "String -> String -> Wish String String",
@@ -70,7 +70,7 @@
       "src/Snapshot.mad#checkCorrect": "Snapshot -> Wish FoolsError #[Boolean, String]",
       "src/Snapshot.mad#create": "String -> String -> Snapshot",
       "src/Snapshot.mad#setBody": "String -> Snapshot -> Snapshot",
-      "createAsyncSnapshotWithBaseAndTransformer": "(String -> String) -> String -> String -> ({} -> Wish TestResult String) -> Wish TestResult Snapshot",
+      "createAsyncSnapshotWithBaseAndTransformer": "(String -> String) -> String -> String -> ({} -> Wish a String) -> Wish a Snapshot",
       "src/Snapshot.mad#_modbod": "(String -> String -> a) -> String -> Snapshot -> a",
       "src/String.mad#slug": "String -> String",
       "panhandle": "String -> String -> ({} -> String) -> Snapshot",
@@ -88,5 +88,5 @@
       ]
     }
   },
-  "versionHash": "272f0a04b740763e0a29316bc4af89a4"
+  "versionHash": "495063beeac89309a2247ce9c13ed292"
 }

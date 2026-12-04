@@ -3,7 +3,7 @@
 golden / snapshot tests in `madlib`
 
 [![Madlib Project Badge](https://img.shields.io/badge/madlib-purple?logo=github&logoSize=auto)](//github.com/madlib-lang/madlib) <!-- $MADLIB.projectBadge -->
-[![pyrite v3.0.0](https://img.shields.io/badge/v3.0.0-purple?label=version)](//github.com/brekk/pyrite) <!-- $MADLIB.json.version -->
+[![pyrite v4.0.0](https://img.shields.io/badge/v4.0.0-purple?label=version)](//github.com/brekk/pyrite) <!-- $MADLIB.json.version -->
 
 ---
 
