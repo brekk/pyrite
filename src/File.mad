@@ -4,6 +4,8 @@ import Path from "FilePath"
 import Fn from "Function"
 import Wish from "Wish"
 
+import Log from "@/Log"
+
 
 
 writeFileWithRecursivePath :: Boolean -> String -> String -> Wish String String
@@ -22,5 +24,11 @@ export writeFileWithRecursivePath = (recursive, filePath, body) => pipe(
 export writeFile = writeFileWithRecursivePath(true)
 export exists = (p) => pipe(
   File.exists,
-  Wish.chainRej(Fn.always(Wish.good(false))),
+  map(Log.env.file("exists")),
+  Wish.chainRej(
+    (v) => pipe(
+      Log.tapped.file("existence", (w) => #[v, w]),
+      Wish.good,
+    )(false),
+  ),
 )(p)

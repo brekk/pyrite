@@ -1,3 +1,4 @@
+import File from "File"
 import FilePath from "FilePath"
 import Fn from "Function"
 import IO from "IO"

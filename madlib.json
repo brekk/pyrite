@@ -4,5 +4,12 @@
   "main": "src/Pyrite.mad",
   "importAliases": {
     ".": "src"
-  }
+  },
+  "dependencies": [
+    {
+      "minVersion": "1.0.3",
+      "url": "https://github.com/brekk/party-bus/archive/refs/tags/v1.0.3.zip",
+      "description": "PartyBus"
+    }
+  ]
 }

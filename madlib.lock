@@ -1,42 +1,58 @@
 {
-  "lockfileVersion": 1,
+  "lockfileVersion": 2,
   "packages": {
-    "https://github.com/brekk/dye/archive/refs/tags/v0.0.11.zip": {
-      "buildHash": "05b74a50ac6c4456e174a345e8f134de",
+    "https://github.com/brekk/dye/archive/refs/tags/v0.0.12.zip": {
+      "buildHash": "fab3af92ab65115de7709f6f08cff7d7",
       "dependencies": [
-        "https://github.com/brekk/study/archive/refs/tags/v0.0.7.zip"
+        "https://github.com/brekk/study/archive/refs/tags/v0.2.0.zip"
       ],
       "name": "dye",
-      "version": "0.0.11",
-      "versionHash": "14745449d1263503a855f104b370e9ef"
+      "version": "0.0.12",
+      "versionHash": "c99de30e5c0b887bc1fe2f7bc115e5f0"
     },
-    "https://github.com/brekk/freitag/archive/refs/tags/v3.0.0.zip": {
-      "buildHash": "22971a48255f259498ca5785abb77cca",
+    "https://github.com/brekk/freitag/archive/refs/tags/v3.0.1.zip": {
+      "buildHash": "75cd81d88f16ba29e41e73242590a63a",
       "dependencies": [
-        "https://github.com/brekk/study/archive/refs/tags/v0.0.7.zip",
-        "https://github.com/brekk/party-bus/archive/refs/tags/v0.0.9.zip"
+        "https://github.com/brekk/study/archive/refs/tags/v0.2.0.zip"
       ],
       "name": "freitag",
-      "version": "3.0.0",
-      "versionHash": "51fcac2d9036ff81628df5d57425329b"
+      "version": "3.0.1",
+      "versionHash": "7c857b8da46d34168e42e289ee3c2deb"
     },
-    "https://github.com/brekk/party-bus/archive/refs/tags/v0.3.1.zip": {
-      "buildHash": "6c6c533d39d6b77758178c6613aaee91",
+    "https://github.com/brekk/might/archive/refs/tags/v1.0.1.zip": {
+      "buildHash": "c92fec522de872ee0efa5a08163cd52c",
       "dependencies": [
-        "https://github.com/brekk/dye/archive/refs/tags/v0.0.11.zip",
-        "https://github.com/brekk/study/archive/refs/tags/v0.0.7.zip",
-        "https://github.com/brekk/freitag/archive/refs/tags/v3.0.0.zip"
+        "https://github.com/brekk/study/archive/refs/tags/v0.2.0.zip"
+      ],
+      "name": "might",
+      "version": "1.0.1",
+      "versionHash": "60ecc75a5f6d3d7d461b025d54625712"
+    },
+    "https://github.com/brekk/party-bus/archive/refs/tags/v1.0.3.zip": {
+      "buildHash": "bae94e6f7a222aa8b5c85eda0d054572",
+      "dependencies": [
+        "https://github.com/brekk/dye/archive/refs/tags/v0.0.12.zip",
+        "https://github.com/brekk/might/archive/refs/tags/v1.0.1.zip",
+        "https://github.com/brekk/study/archive/refs/tags/v0.2.0.zip",
+        "https://github.com/brekk/freitag/archive/refs/tags/v3.0.1.zip"
       ],
       "name": "PartyBus",
-      "version": "0.3.1",
-      "versionHash": "22d93adfd367452ae855a64753eabc19"
+      "version": "1.0.3",
+      "versionHash": "ee45532623243158235a8249b27b46a8"
     },
-    "https://github.com/brekk/study/archive/refs/tags/v0.0.7.zip": {
-      "buildHash": "919dea83a7ccd0a2a11a03e011ecd52e",
+    "https://github.com/brekk/study/archive/refs/tags/v0.2.0.zip": {
+      "buildHash": "c6f59e03b16455c0e582e870e4668b0a",
       "dependencies": [],
       "name": "study",
-      "version": "0.0.7",
-      "versionHash": "18674886c733b8b107f76ff083ead6ea"
+      "version": "0.2.0",
+      "versionHash": "aa941f13675f58251dfbb5d7a869b7fb"
+    }
+  },
+  "resolutions": {
+    "study": {
+      "strategy": "exact",
+      "url": "https://github.com/brekk/study/archive/refs/tags/v0.2.0.zip",
+      "version": "0.2.0"
     }
   }
 }

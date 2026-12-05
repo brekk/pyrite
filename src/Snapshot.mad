@@ -1,9 +1,12 @@
 import File from "File"
 import Fn from "Function"
+import IO from "IO"
 import String from "String"
+import Term from "Terminal"
 import Wish from "Wish"
 
 import _File from "@/File"
+import Log from "@/Log"
 import _String from "@/String"
 
 
@@ -57,35 +60,91 @@ export toFile = where {
 sourceOfFileMatchesSnap :: String -> Snapshot -> Wish FoolsError #[Boolean, String]
 export sourceOfFileMatchesSnap = (bod, snap) => pipe(
   path,
+  Log.env.snapshot("source o' the wish"),
   File.read,
-  Wish.mapRej(Fn.always(CannotRead)),
-  map(
+  bimap(
+    pipe(
+      Log.env.snapshotBad("What is the failure here?"),
+      Fn.always(CannotRead),
+    ),
     (v) => pipe(
+      Log.env.snapshot("raw bod"),
       Fn.equals(bod),
       ofPair($, v),
+      Log.env.snapshot("ofpair"),
     )(v),
   ),
 )(snap)
-exists :: Snapshot -> Wish a Boolean
+exists :: (Show e, Eq e) => Snapshot -> Wish e Boolean
 export exists = pipe(
   path,
+  Log.env.file("raw path exists?"),
   _File.exists,
+  Wish.chainRej(
+    pipe(
+      Log
+        .tapped
+        .file(
+          "exists",
+          pipe(
+            show,
+            Term.ansiColor([Term.ansi.BGBrightRed, Term.ansi.FGBlack]),
+          ),
+        ),
+      Wish.good,
+    ),
+  ),
+  map(
+    Log
+      .tapped
+      .file(
+        "exists",
+        pipe(
+          show,
+          Term.ansiColor([Term.ansi.BGBrightGreen, Term.ansi.FGBlack]),
+        ),
+      ),
+  ),
 )
 checkCorrect :: Snapshot -> Wish FoolsError #[Boolean, String]
 export checkCorrect = (snap) => {
   bod = body(snap)
   return pipe(
+    Log.env.snapshot("does exist"),
     sourceOfFileMatchesSnap(bod),
+    map(Log.env.snapshot("correct?")),
   )(snap)
 }
 // the core functionality of our module
 // infinity gauntlet, thrown
 resnap :: Snapshot -> Wish FoolsError #[Boolean, String]
 export resnap = (snap) => do {
-  e <- exists(snap)
+  e <- pipe(
+    exists,
+    map(Log.env.snapshot("----")),
+    Wish.chainRej(Log.tapped.snapshotDetail("exists fail?", (x) => #[show(snap), x])),
+  )(snap)
   return if (!e) {
-    toFile(snap)
+    pipe(
+      Log.env.snapshotGood("didn't exist"),
+      toFile,
+    )(snap)
   } else {
     checkCorrect(snap)
   }
 }
+export resnap2 = (snap) => pipe(
+  exists,
+  map(Log.env.snapshot("---->")),
+  Wish.chainRej(Log.tapped.snapshotDetail("exists fail?", (x) => #[show(snap), x])),
+  chain(
+    (e) => if (!e) {
+      pipe(
+        Log.env.snapshotGood("didn't exist"),
+        toFile,
+      )(snap)
+    } else {
+      checkCorrect(snap)
+    },
+  ),
+)(snap)

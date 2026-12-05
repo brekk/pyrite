@@ -40,7 +40,10 @@ export createRecorder = createSnapshotWithBaseAndTransformer(mappend($, ".golden
 createAsyncRecorder :: String -> String -> ({} -> Wish e String) -> Wish e Snapshot
 export createAsyncRecorder = createAsyncSnapshotWithBaseAndTransformer(mappend($, ".golden.txt"))
 snapshotAssertion :: (Eq a, Show a) => a -> #[Boolean, a] -> Wish Test.AssertionError {}
-snapshotAssertion = (bod, #[success, inner]) => Test.assertEquals(bod, inner)
+snapshotAssertion = (bod, #[success, inner]) => do {
+  _ <- Test.assertEquals(true, success)
+  return Test.assertEquals(bod, inner)
+}
 _handleError :: String -> String -> Wish FoolsError a -> Wish Test.AssertionError a
 export _handleError = (pth, bod, w) => Wish.mapRej(
   where {
@@ -58,17 +61,17 @@ export testSnapshot = (snap) => {
   return Test.test(
     "pyrite: " ++ pth,
     () => pipe(
-      Snap.resnap,
+      Snap.resnap2,
       _handleError(pth, bod),
       chain(snapshotAssertion(bod)),
     )(snap),
   )
 }
-testAsyncSnapshot :: Wish e Snapshot -> Wish Test.TestResult Test.TestResult
+testAsyncSnapshot :: (Show e, Eq e) => Wish e Snapshot -> Wish Test.TestResult Test.TestResult
 export testAsyncSnapshot = (w) => Wish.bichain(
-  (_) => Test.test(
+  (x) => Test.test(
     "pyrite: could not create snapshot",
-    (_) => Wish.bad(Test.ErrorWithMessage("could not create snapshot")),
+    (_) => Wish.bad(Test.ErrorWithMessage("could not create snapshot: " ++ show(x))),
   ),
   testSnapshot,
   w,
@@ -77,3 +80,4 @@ export testAsyncSnapshot = (w) => Wish.bichain(
 export panhandle = createRecorder
 export panhandleAsync = createAsyncRecorder
 export test = testSnapshot
+export testAsync = testAsyncSnapshot
