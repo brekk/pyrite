@@ -1,14 +1,19 @@
+import Dict from "Dictionary"
+import { Just, Nothing } from "Maybe"
+import Process from "Process"
 import Test from "Test"
 import Wish from "Wish"
 
+import Log from "@/Log"
 import Pyrite from "@/Pyrite"
 import Snap from "@/Snapshot"
+import { CWD, makeABadFile } from "@/Test"
 
 
 
-K = (x) => () => x
-CWD = "."
-THE_PATH = "/golden"
+// Test.test("smoke test", () => { return Test.assertEquals(CWD, ".") })
+// Test.test("smoke test", () => { return Test.assertEquals(Dict.get("cwd", Process.Env), Nothing) })
+THE_PATH = "./golden"
 snapshotter = Pyrite.createRecorder(THE_PATH)
 snapshotterAsync = Pyrite.createAsyncRecorder(THE_PATH)
 Pyrite.testByPath(CWD, snapshotter("record of note", () => "saved!"))
@@ -58,4 +63,24 @@ Test.test(
       ),
     ),
   )(Wish.bad(Snap.CannotRead)),
+)
+Test.test(
+  "Snapshot.testAsync - should fail on an example file which doesn't match",
+  () => do {
+    path = "./golden"
+    blah <- makeABadFile(path)
+    snap = Snap.create(path, "the value here isn't the same")
+    return pipe(
+      Snap.resnapByPath(CWD),
+      map(Log.env.snapshotGood("resnap 1")),
+      Wish.mapRej(
+        pipe(
+          Log.env.snapshotGood("ACTUALLY THE GOOD PATH"),
+          show,
+          Test.AssertionError("blah"),
+        ),
+      ),
+      chain(where { #[k, v] => Test.assertEquals("THIS ASSERTION SHOULD NOT COME TO PASS", "") }),
+    )(snap)
+  },
 )

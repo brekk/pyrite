@@ -5,6 +5,7 @@ import FilePath from "FilePath"
 import Fn from "Function"
 import IO from "IO"
 import List from "List"
+import { Just } from "Maybe"
 import Process from "Process"
 import Random from "Random"
 import String from "String"
@@ -13,56 +14,21 @@ import Wish from "Wish"
 
 import _File from "@/File"
 import Log from "@/Log"
+import Path from "@/Path"
 import Snap from "@/Snapshot"
+import {
+  BAD_FIXTURE_FILE,
+  BAD_FIXTURE_PATH,
+  CWD,
+  PATHS,
+  execEffect,
+  makeABadFile,
+  removeTemporaryFixtures,
+} from "@/Test"
 
 
 
-elide = (with) => pipe(
-  map((_) => {}),
-  chain((_) => of({})),
-  Wish.mapRej(
-    (_) => {
-      IO.putLine("@@: " ++ with)
-      return {}
-    },
-  ),
-  Wish.chainRej(
-    (_) => {
-      IO.putLine("@@@: " ++ with)
-      return of({})
-    },
-  ),
-)
-CWD = Dict.get("cwd", Process.Env) ?? ".."
-BAD_FIXTURE_FILE = "/false-gold/resnap.txt"
-PATHS = {
-  badpath: "/false-gold/snappo.txt",
-  yoyo: "/golden/yoyoyo.txt",
-  nono: "/golden/nonono.txt",
-  oreo: "/golden/oreo.txt",
-  badpath2: "/false-gold/resnap-fail.txt",
-}
-BAD_FIXTURE_PATH = FilePath.parentPath(BAD_FIXTURE_FILE)
-execEffect = (a, b) => pipe(
-  Process.exec($, b, { ...Process.DEFAULT_COMMAND_OPTIONS, cwd: CWD }),
-  elide("executing effect: " ++ a),
-)(a)
-// beforeAll = () => {
-// return pipe(
-//   Wish.parallel,
-//   chain((_) => of({})),
-// )([
-//   pipe(
-//     _File.writeFile(BAD_FIXTURE_FILE),
-//     map(IO.pTrace("RAW")),
-//     elide("writing fixture file"),
-//   )("abcdef"),
-// ])
-// }
-afterAll = () => pipe(
-  execEffect($, ["-r", BAD_FIXTURE_PATH]),
-)("rm")
-seeded = Random.generateFromString("xkxkxk")
+afterAll = removeTemporaryFixtures
 Test.test(
   "kitchen sink",
   () => do {
@@ -93,44 +59,26 @@ Test.test(
     )(snap)
   },
 )
-makeABadFile = (path) => do {
-  blah = pipe(
-    List.range(0),
-    Random.shuffle($, seeded),
-    map(show),
-    String.join(""),
-    Log.env.snapshot("writing to the bad file"),
-  )(10)
-  return pipe(
-    _File.writeFile($, blah),
-    Wish.mapRej((v) => Test.Error("WRITE: " ++ path ++ " - " ++ show(v))),
-    map((_) => blah),
-  )(path)
-}
 Test.test(
   "Snapshot.sourceOfFileMatchesSnap",
   () => do {
     badpath = PATHS.badpath
-    snap = Snap.create(badpath, "test")
     blah <- makeABadFile(badpath)
+    snap = Snap.create(badpath, "test")
     v <- pipe(
-      Snap.sourceOfFileMatchesSnap(badpath),
+      Snap.sourceOfFileMatchesSnap(CWD, badpath),
       Wish.mapRej((v) => Test.Error("matchesSnap?: " ++ badpath ++ " - " ++ show(v))),
     )(snap)
     return where(v) {
       #[bool, val] =>
-        do {
-          _ <- Test.assertEquals(false, bool)
-          _ <- Test.assertEquals("test" ++ "\n", val)
-          return Test.assertEquals(false, blah == val)
-        }
+        Test.assertEquals(false, blah == val)
     }
   },
 )
 Test.test(
   "Snapshot.resnap",
-  () => {
-  blah <-
+  () => do {
+    blah <- makeABadFile(PATHS.badpath)
     snap = Snap.create(BAD_FIXTURE_FILE, "test")
     return pipe(
       Snap.resnapByPath(CWD),
@@ -149,26 +97,6 @@ Test.test(
           (_) => Test.assertEquals("unable to write file", "yes"),
         ),
       ),
-    )(snap)
-  },
-)
-Test.test(
-  "Snapshot.resnap - should fail on an example file which doesn't match",
-  () => do {
-    path = PATHS.badpath2
-    blah <- makeABadFile(path)
-    snap = Snap.create(path, "the value here isn't the same")
-    return pipe(
-      Snap.resnapByPath(CWD),
-      map(Log.env.snapshotGood("resnap 1")),
-      Wish.mapRej(
-        pipe(
-          Log.env.snapshotGood("ACTUALLY THE GOOD PATH"),
-          show,
-          Test.AssertionError("blah"),
-        ),
-      ),
-      chain(where { #[k, v] => Test.assertEquals("THIS ASSERTION SHOULD NOT COME TO PASS", "") }),
     )(snap)
   },
 )

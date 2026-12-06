@@ -50,8 +50,16 @@ equals :: String -> Snapshot -> Boolean
 export equals = _modbod(Fn.equals)
 export type FoolsError = CannotWrite(String, String) | CannotRead
 ofPair = (a, b) => #[a, b]
+resolve :: String -> Snapshot -> String
+resolve = (base, snap) => _Path.relativeToExecutionPath(Just(base), path(snap))
 toFileRelativeToPath :: String -> Snapshot -> Wish FoolsError #[Boolean, String]
-export toFileRelativeToPath = (_path, x) => where(x) {
+export toFileRelativeToPath = (base, snap) => pipe(
+  resolve(base),
+  _File._writeFileWithRecursivePath(true, $, body(snap)),
+  map(Fn.always(#[true, body(snap)])),
+  Wish.mapRej(Fn.always(CannotWrite(path(snap), body(snap)))),
+)(snap)
+/*export toFileRelativeToPath = (_path, x) => where(x) {
   Snapshot(p, b) =>
     pipe(
       _Path.relativeToExecutionPath(Just(_path)),
@@ -59,10 +67,10 @@ export toFileRelativeToPath = (_path, x) => where(x) {
       map(Fn.always(#[true, b])),
       Wish.mapRej(Fn.always(CannotWrite(p, b))),
     )(p)
-}
-sourceOfFileMatchesSnap :: String -> Snapshot -> Wish FoolsError #[Boolean, String]
-export sourceOfFileMatchesSnap = (bod, snap) => pipe(
-  path,
+}*/
+sourceOfFileMatchesSnap :: String -> String -> Snapshot -> Wish FoolsError #[Boolean, String]
+export sourceOfFileMatchesSnap = (base, bod, snap) => pipe(
+  resolve(base),
   Log.env.snapshot("source o' the wish"),
   File.read,
   bimap(
@@ -78,9 +86,9 @@ export sourceOfFileMatchesSnap = (bod, snap) => pipe(
     )(v),
   ),
 )(snap)
-exists :: (Show e, Eq e) => Snapshot -> Wish e Boolean
-export exists = pipe(
-  path,
+exists :: (Show e, Eq e) => String -> Snapshot -> Wish e Boolean
+export exists = (base, snap) => pipe(
+  resolve(base),
   Log.env.file("raw path exists?"),
   _File.exists,
   Wish.chainRej(
@@ -108,13 +116,13 @@ export exists = pipe(
         ),
       ),
   ),
-)
-checkCorrect :: Snapshot -> Wish FoolsError #[Boolean, String]
-export checkCorrect = (snap) => {
+)(snap)
+checkCorrect :: String -> Snapshot -> Wish FoolsError #[Boolean, String]
+export checkCorrect = (base, snap) => {
   bod = body(snap)
   return pipe(
-    Log.env.snapshot("does exist"),
-    sourceOfFileMatchesSnap(bod),
+    // Log.env.snapshot("does exist"),
+    sourceOfFileMatchesSnap(base, bod),
     map(Log.env.snapshot("correct?")),
   )(snap)
 }
@@ -123,16 +131,16 @@ export checkCorrect = (snap) => {
 resnapByPath :: String -> Snapshot -> Wish FoolsError #[Boolean, String]
 export resnapByPath = (_path, snap) => do {
   e <- pipe(
-    exists,
+    exists($, snap),
     map(Log.env.snapshot("----")),
     Wish.chainRej(Log.tapped.snapshotDetail("exists fail?", (x) => #[show(snap), x])),
-  )(snap)
+  )(_path)
   return if (!e) {
     pipe(
       Log.env.snapshotGood("didn't exist"),
       toFileRelativeToPath(_path),
     )(snap)
   } else {
-    checkCorrect(snap)
+    checkCorrect(_path, snap)
   }
 }

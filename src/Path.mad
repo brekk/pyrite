@@ -5,19 +5,26 @@ import FilePath from "FilePath"
 import { Just, Nothing, fromMaybe } from "Maybe"
 import Process from "Process"
 
+import Log from "@/Log"
+
 
 
 relativeToExecutionPath :: Maybe String -> String -> String
 export relativeToExecutionPath = (base, path) => where(base) {
   Just(cwd) =>
     pipe(
+      Log.env.test("a"),
       FilePath.canonicalizePath,
       of,
       mappend($, [FilePath.canonicalizePath(path)]),
+      Log.env.test("b"),
       FilePath.joinPath,
+      Log.env.test("c"),
+      // FilePath.canonicalizePath,
+      // Log.env.test("d"),
     )(cwd)
 
   _ =>
     path
 }
-export relative = relativeToExecutionPath(Dict.get("cwd", Process.Env))
+export relative = relativeToExecutionPath(Just(Dict.get("cwd", Process.Env) ?? "."))
