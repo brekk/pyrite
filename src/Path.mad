@@ -1,0 +1,23 @@
+import type { Maybe } from "Maybe"
+
+import Dict from "Dictionary"
+import FilePath from "FilePath"
+import { Just, Nothing, fromMaybe } from "Maybe"
+import Process from "Process"
+
+
+
+relativeToExecutionPath :: Maybe String -> String -> String
+export relativeToExecutionPath = (base, path) => where(base) {
+  Just(cwd) =>
+    pipe(
+      FilePath.canonicalizePath,
+      of,
+      mappend($, [FilePath.canonicalizePath(path)]),
+      FilePath.joinPath,
+    )(cwd)
+
+  _ =>
+    path
+}
+export relative = relativeToExecutionPath(Dict.get("cwd", Process.Env))

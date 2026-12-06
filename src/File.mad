@@ -5,11 +5,12 @@ import Fn from "Function"
 import Wish from "Wish"
 
 import Log from "@/Log"
+import _Path from "@/Path"
 
 
 
-writeFileWithRecursivePath :: Boolean -> String -> String -> Wish String String
-export writeFileWithRecursivePath = (recursive, filePath, body) => pipe(
+_writeFileWithRecursivePath :: Boolean -> String -> String -> Wish String String
+export _writeFileWithRecursivePath = (recursive, filePath, body) => pipe(
   Path.parentPath,
   Dir.create($, { recursive }),
   Wish.mapRej(Fn.always("Unable to create directory")),
@@ -20,6 +21,10 @@ export writeFileWithRecursivePath = (recursive, filePath, body) => pipe(
     )(body),
   ),
   map(Fn.always(body)),
+)(filePath)
+writeFileWithRecursivePath = (recursive, filePath, body) => pipe(
+  _Path.relative,
+  _writeFileWithRecursivePath(recursive, $, body),
 )(filePath)
 export writeFile = writeFileWithRecursivePath(true)
 export exists = (p) => pipe(

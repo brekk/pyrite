@@ -1,12 +1,14 @@
 import File from "File"
 import Fn from "Function"
 import IO from "IO"
+import { Just, Nothing } from "Maybe"
 import String from "String"
 import Term from "Terminal"
 import Wish from "Wish"
 
 import _File from "@/File"
 import Log from "@/Log"
+import _Path from "@/Path"
 import _String from "@/String"
 
 
@@ -48,10 +50,11 @@ equals :: String -> Snapshot -> Boolean
 export equals = _modbod(Fn.equals)
 export type FoolsError = CannotWrite(String, String) | CannotRead
 ofPair = (a, b) => #[a, b]
-toFile :: Snapshot -> Wish FoolsError #[Boolean, String]
-export toFile = where {
+toFileRelativeToPath :: String -> Snapshot -> Wish FoolsError #[Boolean, String]
+export toFileRelativeToPath = (_path, x) => where(x) {
   Snapshot(p, b) =>
     pipe(
+      _Path.relativeToExecutionPath(Just(_path)),
       _File.writeFile($, b),
       map(Fn.always(#[true, b])),
       Wish.mapRej(Fn.always(CannotWrite(p, b))),
@@ -117,8 +120,8 @@ export checkCorrect = (snap) => {
 }
 // the core functionality of our module
 // infinity gauntlet, thrown
-resnap :: Snapshot -> Wish FoolsError #[Boolean, String]
-export resnap = (snap) => do {
+resnapByPath :: String -> Snapshot -> Wish FoolsError #[Boolean, String]
+export resnapByPath = (_path, snap) => do {
   e <- pipe(
     exists,
     map(Log.env.snapshot("----")),
@@ -127,24 +130,9 @@ export resnap = (snap) => do {
   return if (!e) {
     pipe(
       Log.env.snapshotGood("didn't exist"),
-      toFile,
+      toFileRelativeToPath(_path),
     )(snap)
   } else {
     checkCorrect(snap)
   }
 }
-export resnap2 = (snap) => pipe(
-  exists,
-  map(Log.env.snapshot("---->")),
-  Wish.chainRej(Log.tapped.snapshotDetail("exists fail?", (x) => #[show(snap), x])),
-  chain(
-    (e) => if (!e) {
-      pipe(
-        Log.env.snapshotGood("didn't exist"),
-        toFile,
-      )(snap)
-    } else {
-      checkCorrect(snap)
-    },
-  ),
-)(snap)

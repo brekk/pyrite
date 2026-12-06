@@ -1,7 +1,10 @@
 import type { FoolsError, Snapshot } from "@/Snapshot"
 
+import Dict from "Dictionary"
 import FilePath from "FilePath"
 import List from "List"
+import { Just } from "Maybe"
+import Process from "Process"
 import Test from "Test"
 import Wish from "Wish"
 
@@ -54,30 +57,35 @@ export _handleError = (pth, bod, w) => Wish.mapRej(
       Test.ErrorWithMessage("Cannot read: " ++ pth)
   },
 )(w)
-testSnapshot :: Snapshot -> Wish Test.TestResult Test.TestResult
-export testSnapshot = (snap) => {
+testByPath :: String -> Snapshot -> Wish Test.TestResult Test.TestResult
+export testByPath = (path, snap) => {
   pth = Snap.path(snap)
   bod = Snap.body(snap)
   return Test.test(
     "pyrite: " ++ pth,
     () => pipe(
-      Snap.resnap2,
+      Snap.resnapByPath(path),
       _handleError(pth, bod),
       chain(snapshotAssertion(bod)),
     )(snap),
   )
 }
-testAsyncSnapshot :: (Show e, Eq e) => Wish e Snapshot -> Wish Test.TestResult Test.TestResult
-export testAsyncSnapshot = (w) => Wish.bichain(
+testAsyncByPath :: (Show e, Eq e) => String
+  -> Wish e Snapshot
+  -> Wish Test.TestResult Test.TestResult
+export testAsyncByPath = (path, w) => Wish.bichain(
   (x) => Test.test(
     "pyrite: could not create snapshot",
     (_) => Wish.bad(Test.ErrorWithMessage("could not create snapshot: " ++ show(x))),
   ),
-  testSnapshot,
+  testByPath(path),
   w,
 )
 // because it's fun to be fun!
 export panhandle = createRecorder
 export panhandleAsync = createAsyncRecorder
-export test = testSnapshot
-export testAsync = testAsyncSnapshot
+
+// CWD = Dict.get("cwd", Process.Env)
+// export test = testSnapshotByPath(CWD ?? ".")
+// export testSnapshot = test
+// export testAsync = testAsyncByPath(CWD ?? ".")

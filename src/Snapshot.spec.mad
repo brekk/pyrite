@@ -1,6 +1,9 @@
+import Dict from "Dictionary"
+import Dir from "Directory"
 import File from "File"
 import FilePath from "FilePath"
 import Fn from "Function"
+import IO from "IO"
 import List from "List"
 import Process from "Process"
 import Random from "Random"
@@ -14,15 +17,59 @@ import Snap from "@/Snapshot"
 
 
 
+elide = (with) => pipe(
+  map((_) => {}),
+  chain((_) => of({})),
+  Wish.mapRej(
+    (_) => {
+      IO.putLine("@@: " ++ with)
+      return {}
+    },
+  ),
+  Wish.chainRej(
+    (_) => {
+      IO.putLine("@@@: " ++ with)
+      return of({})
+    },
+  ),
+)
+CWD = Dict.get("cwd", Process.Env) ?? ".."
+BAD_FIXTURE_FILE = "/false-gold/resnap.txt"
+PATHS = {
+  badpath: "/false-gold/snappo.txt",
+  yoyo: "/golden/yoyoyo.txt",
+  nono: "/golden/nonono.txt",
+  oreo: "/golden/oreo.txt",
+  badpath2: "/false-gold/resnap-fail.txt",
+}
+BAD_FIXTURE_PATH = FilePath.parentPath(BAD_FIXTURE_FILE)
+execEffect = (a, b) => pipe(
+  Process.exec($, b, { ...Process.DEFAULT_COMMAND_OPTIONS, cwd: CWD }),
+  elide("executing effect: " ++ a),
+)(a)
+// beforeAll = () => {
+// return pipe(
+//   Wish.parallel,
+//   chain((_) => of({})),
+// )([
+//   pipe(
+//     _File.writeFile(BAD_FIXTURE_FILE),
+//     map(IO.pTrace("RAW")),
+//     elide("writing fixture file"),
+//   )("abcdef"),
+// ])
+// }
+afterAll = () => pipe(
+  execEffect($, ["-r", BAD_FIXTURE_PATH]),
+)("rm")
 seeded = Random.generateFromString("xkxkxk")
 Test.test(
   "kitchen sink",
   () => do {
-    snap = Snap.create("/yoyoyo", "test")
-    _ <- Test.assertEquals(Snap.setPath("/nonono", snap), Snap.create("/nonono", "test"))
-    _ <- Test.assertEquals(Snap.setBody("testify", snap), Snap.create("/yoyoyo", "testify"))
+    snap = Snap.create(PATHS.yoyo, "test")
+    _ <- Test.assertEquals(Snap.setPath(PATHS.nono, snap), Snap.create(PATHS.nono, "test"))
+    _ <- Test.assertEquals(Snap.setBody("testify", snap), Snap.create(PATHS.yoyo, "testify"))
     _ <- Test.assertEquals(Snap.equals("test\n", snap), true)
-    // _ <- Test.assertEquals(Wish.good(#[true, "test\n"]), Snap.toFile(snap))
     return Test.assertEquals(
       Snap._modbod((_subBod, _subSnap) => show(#[_subSnap, _subBod]), "testify", snap),
       `#["` ++ "test" ++ "\\" ++ "n" ++ `", "testify"]`,
@@ -32,9 +79,9 @@ Test.test(
 Test.test(
   "Snapshot.toFile",
   () => do {
-    snap = Snap.create("./golden/oreo.txt", "test")
+    snap = Snap.create(PATHS.oreo, "test")
     return pipe(
-      Snap.toFile,
+      Snap.toFileRelativeToPath(CWD),
       Wish.mapRej(
         pipe(
           show,
@@ -46,32 +93,6 @@ Test.test(
     )(snap)
   },
 )
-import IO from "IO"
-
-
-
-elide = pipe(
-  map((_) => {}),
-  chain((_) => of({})),
-  Wish.mapRej((_) => {}),
-  Wish.chainRej((_) => of({})),
-)
-FIXTURE_FILE = "./silver/resnap.txt"
-FIXTURE_PATH = FilePath.parentPath(FIXTURE_FILE)
-execEffect = (a, b) => pipe(
-  Process.exec($, b, { ...Process.DEFAULT_COMMAND_OPTIONS }),
-  elide,
-)(a)
-beforeAll = () => {
-  return pipe(
-    Wish.parallel,
-    chain((_) => of({})),
-  )([
-    pipe(
-      execEffect($, ["-f", FIXTURE_FILE]),
-    )("rm"),
-  ])
-}
 makeABadFile = (path) => do {
   blah = pipe(
     List.range(0),
@@ -86,14 +107,11 @@ makeABadFile = (path) => do {
     map((_) => blah),
   )(path)
 }
-afterAll = () => pipe(
-  execEffect($, ["-r", FIXTURE_PATH]),
-)("rm")
 Test.test(
   "Snapshot.sourceOfFileMatchesSnap",
   () => do {
-    badpath = "./silver/snappo.txt"
-    snap = Snap.create(FIXTURE_FILE, "test")
+    badpath = PATHS.badpath
+    snap = Snap.create(badpath, "test")
     blah <- makeABadFile(badpath)
     v <- pipe(
       Snap.sourceOfFileMatchesSnap(badpath),
@@ -112,9 +130,10 @@ Test.test(
 Test.test(
   "Snapshot.resnap",
   () => {
-    snap = Snap.create(FIXTURE_FILE, "test")
+  blah <-
+    snap = Snap.create(BAD_FIXTURE_FILE, "test")
     return pipe(
-      Snap.resnap,
+      Snap.resnapByPath(CWD),
       map(Log.env.snapshotGood("resnap")),
       Wish.mapRej(
         pipe(
@@ -136,11 +155,11 @@ Test.test(
 Test.test(
   "Snapshot.resnap - should fail on an example file which doesn't match",
   () => do {
-    path = "./silver/resnap-fail.txt"
+    path = PATHS.badpath2
     blah <- makeABadFile(path)
     snap = Snap.create(path, "the value here isn't the same")
     return pipe(
-      Snap.resnap2,
+      Snap.resnapByPath(CWD),
       map(Log.env.snapshotGood("resnap 1")),
       Wish.mapRej(
         pipe(

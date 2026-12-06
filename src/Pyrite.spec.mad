@@ -7,13 +7,15 @@ import Snap from "@/Snapshot"
 
 
 K = (x) => () => x
-THE_PATH = "./golden"
+CWD = "."
+THE_PATH = "/golden"
 snapshotter = Pyrite.createRecorder(THE_PATH)
 snapshotterAsync = Pyrite.createAsyncRecorder(THE_PATH)
-Pyrite.testSnapshot(snapshotter("record of note", () => "saved!"))
+Pyrite.testByPath(CWD, snapshotter("record of note", () => "saved!"))
 // just aliases
-Pyrite.test(Pyrite.panhandle(THE_PATH, "record of note2", () => "saved!"))
-Pyrite.testAsyncSnapshot(
+Pyrite.testByPath(CWD, Pyrite.panhandle(THE_PATH, "record of note2", () => "saved!"))
+Pyrite.testAsyncByPath(
+  CWD,
   snapshotterAsync(
     "wish of note",
     () => pipe(
@@ -22,7 +24,8 @@ Pyrite.testAsyncSnapshot(
     )("saved!"),
   ),
 )
-Pyrite.testAsyncSnapshot(
+Pyrite.testAsyncByPath(
+  CWD,
   Pyrite.panhandleAsync(
     THE_PATH,
     "wish of note3",
