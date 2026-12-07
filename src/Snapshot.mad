@@ -1,9 +1,7 @@
 import File from "File"
 import Fn from "Function"
-import IO from "IO"
 import { Just, Nothing } from "Maybe"
 import String from "String"
-import Term from "Terminal"
 import Wish from "Wish"
 
 import _File from "@/File"
@@ -59,69 +57,30 @@ export toFileRelativeToPath = (base, snap) => pipe(
   map(Fn.always(#[true, body(snap)])),
   Wish.mapRej(Fn.always(CannotWrite(path(snap), body(snap)))),
 )(snap)
-/*export toFileRelativeToPath = (_path, x) => where(x) {
-  Snapshot(p, b) =>
-    pipe(
-      _Path.relativeToExecutionPath(Just(_path)),
-      _File.writeFile($, b),
-      map(Fn.always(#[true, b])),
-      Wish.mapRej(Fn.always(CannotWrite(p, b))),
-    )(p)
-}*/
 sourceOfFileMatchesSnap :: String -> String -> Snapshot -> Wish FoolsError #[Boolean, String]
 export sourceOfFileMatchesSnap = (base, bod, snap) => pipe(
   resolve(base),
-  Log.env.snapshot("source o' the wish"),
   File.read,
   bimap(
     pipe(
-      Log.env.snapshotBad("What is the failure here?"),
       Fn.always(CannotRead),
     ),
     (v) => pipe(
-      Log.env.snapshot("raw bod"),
       Fn.equals(bod),
       ofPair($, v),
-      Log.env.snapshot("ofpair"),
     )(v),
   ),
 )(snap)
 exists :: (Show e, Eq e) => String -> Snapshot -> Wish e Boolean
 export exists = (base, snap) => pipe(
   resolve(base),
-  Log.env.file("raw path exists?"),
   _File.exists,
-  Wish.chainRej(
-    pipe(
-      Log
-        .tapped
-        .file(
-          "exists",
-          pipe(
-            show,
-            Term.ansiColor([Term.ansi.BGBrightRed, Term.ansi.FGBlack]),
-          ),
-        ),
-      Wish.good,
-    ),
-  ),
-  map(
-    Log
-      .tapped
-      .file(
-        "exists",
-        pipe(
-          show,
-          Term.ansiColor([Term.ansi.BGBrightGreen, Term.ansi.FGBlack]),
-        ),
-      ),
-  ),
 )(snap)
 checkCorrect :: String -> Snapshot -> Wish FoolsError #[Boolean, String]
 export checkCorrect = (base, snap) => {
   bod = body(snap)
   return pipe(
-    // Log.env.snapshot("does exist"),
+    Log.env.snapshot("does exist"),
     sourceOfFileMatchesSnap(base, bod),
     map(Log.env.snapshot("correct?")),
   )(snap)
@@ -130,11 +89,7 @@ export checkCorrect = (base, snap) => {
 // infinity gauntlet, thrown
 resnapByPath :: String -> Snapshot -> Wish FoolsError #[Boolean, String]
 export resnapByPath = (_path, snap) => do {
-  e <- pipe(
-    exists($, snap),
-    map(Log.env.snapshot("----")),
-    Wish.chainRej(Log.tapped.snapshotDetail("exists fail?", (x) => #[show(snap), x])),
-  )(_path)
+  e <- exists(_path, snap)
   return if (!e) {
     pipe(
       Log.env.snapshotGood("didn't exist"),

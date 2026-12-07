@@ -42,14 +42,17 @@ export makeABadFile = (path) => do {
     map((_) => blah),
   )(path)
 }
-export BAD_FIXTURE_FILE = "./false-gold/resnap.txt"
 export PATHS = {
-  badpath: "./false-gold/snappo.txt",
   yoyo: "./golden/yoyoyo.txt",
-  nono: "./golden/nonono.txt",
   oreo: "./golden/oreo.txt",
+  nono: "./golden/nonono.txt",
+}
+export BAD_PATHS = {
+  badpath: "./false-gold/snappo.txt",
+  oreo: "./false-gold/oreo.txt",
   badpath2: "./false-gold/resnap-fail.txt",
 }
+export BAD_FIXTURE_FILE = "./false-gold/resnap.txt"
 export BAD_FIXTURE_PATH = FilePath.parentPath(BAD_FIXTURE_FILE)
 export removeTemporaryFixtures = () => pipe(
   execEffect($, ["-r", BAD_FIXTURE_PATH]),

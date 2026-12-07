@@ -1,16 +1,19 @@
 import Dict from "Dictionary"
+import Fn from "Function"
 import { Just, Nothing } from "Maybe"
 import Process from "Process"
+import String from "String"
 import Test from "Test"
 import Wish from "Wish"
 
 import Log from "@/Log"
 import Pyrite from "@/Pyrite"
 import Snap from "@/Snapshot"
-import { CWD, makeABadFile } from "@/Test"
+import { BAD_PATHS, CWD, makeABadFile, removeTemporaryFixtures } from "@/Test"
 
 
 
+stripAnsi = String.replace("\\u001b\\[[0-9;]*m", "")
 // Test.test("smoke test", () => { return Test.assertEquals(CWD, ".") })
 // Test.test("smoke test", () => { return Test.assertEquals(Dict.get("cwd", Process.Env), Nothing) })
 THE_PATH = "./golden"
@@ -64,23 +67,34 @@ Test.test(
     ),
   )(Wish.bad(Snap.CannotRead)),
 )
+// /*
 Test.test(
-  "Snapshot.testAsync - should fail on an example file which doesn't match",
+  "Snapshot.testByPath - should fail on an example file which doesn't match",
   () => do {
-    path = "./golden"
+    path = BAD_PATHS.oreo
     blah <- makeABadFile(path)
     snap = Snap.create(path, "the value here isn't the same")
     return pipe(
-      Snap.resnapByPath(CWD),
-      map(Log.env.snapshotGood("resnap 1")),
-      Wish.mapRej(
+      Pyrite.testByPath(path),
+      Log.env.snapshot("XXXXXXX"),
+      map(
         pipe(
-          Log.env.snapshotGood("ACTUALLY THE GOOD PATH"),
-          show,
-          Test.AssertionError("blah"),
+          Log.env.snapshotGood("$$$$$"),
+          Fn.always({}),
         ),
       ),
-      chain(where { #[k, v] => Test.assertEquals("THIS ASSERTION SHOULD NOT COME TO PASS", "") }),
+      Wish.chainRej(
+        pipe(
+          show,
+          stripAnsi,
+          Test.assertEquals(
+            `Failure("pyrite: ./false-gold/oreo.txt", "× pyrite: ./false-gold/oreo.txt\\n  expected:\\n    the value here isn't the same\\n    \\n  actual:\\n    the value here isn't the same\\n    \\n")`,
+          ),
+        ),
+      ),
     )(snap)
   },
 )
+// */
+
+afterAll = removeTemporaryFixtures

@@ -38,10 +38,11 @@ export createAsyncSnapshotWithBaseAndTransformer = (pathTransformer, basePath, k
   pathTransformer,
   (pth) => map(Snap.create(pth), camera({})),
 )(key)
+goldenPath = mappend($, ".golden.txt")
 createRecorder :: String -> String -> ({} -> String) -> Snapshot
-export createRecorder = createSnapshotWithBaseAndTransformer(mappend($, ".golden.txt"))
+export createRecorder = createSnapshotWithBaseAndTransformer(goldenPath)
 createAsyncRecorder :: String -> String -> ({} -> Wish e String) -> Wish e Snapshot
-export createAsyncRecorder = createAsyncSnapshotWithBaseAndTransformer(mappend($, ".golden.txt"))
+export createAsyncRecorder = createAsyncSnapshotWithBaseAndTransformer(goldenPath)
 snapshotAssertion :: (Eq a, Show a) => a -> #[Boolean, a] -> Wish Test.AssertionError {}
 snapshotAssertion = (bod, #[success, inner]) => do {
   _ <- Test.assertEquals(true, success)

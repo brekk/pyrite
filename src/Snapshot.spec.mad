@@ -19,6 +19,7 @@ import Snap from "@/Snapshot"
 import {
   BAD_FIXTURE_FILE,
   BAD_FIXTURE_PATH,
+  BAD_PATHS,
   CWD,
   PATHS,
   execEffect,
@@ -62,7 +63,7 @@ Test.test(
 Test.test(
   "Snapshot.sourceOfFileMatchesSnap",
   () => do {
-    badpath = PATHS.badpath
+    badpath = BAD_PATHS.badpath
     blah <- makeABadFile(badpath)
     snap = Snap.create(badpath, "test")
     v <- pipe(
@@ -78,25 +79,22 @@ Test.test(
 Test.test(
   "Snapshot.resnap",
   () => do {
-    blah <- makeABadFile(PATHS.badpath)
-    snap = Snap.create(BAD_FIXTURE_FILE, "test")
+    path = BAD_PATHS.badpath
+    blah <- makeABadFile(path)
+    snap = Snap.create(path, "test")
     return pipe(
       Snap.resnapByPath(CWD),
       map(Log.env.snapshotGood("resnap")),
       Wish.mapRej(
-        pipe(
-          Log.env.snapshotBad("resnap"),
-          show,
-          Test.AssertionError("blah"),
-        ),
+        where {
+          Snap.CannotWrite(a, b) =>
+            Test.Error("Can't write! " ++ a ++ " " ++ b)
+
+          Snap.CannotRead =>
+            Test.Error("Can't read!")
+        },
       ),
-      chain((v) => Test.assertEquals(#[true, "test\n"], v)),
-      Wish.chainRej(
-        pipe(
-          Log.env.snapshotBad("YESS"),
-          (_) => Test.assertEquals("unable to write file", "yes"),
-        ),
-      ),
+      chain((#[_, v]) => Test.assertEquals(blah, v)),
     )(snap)
   },
 )

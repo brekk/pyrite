@@ -1,0 +1,16 @@
+import { Just, Nothing } from "Maybe"
+import Test from "Test"
+
+import Path from "@/Path"
+
+
+
+Test.test(
+  "relativeToExecutionPath",
+  () => do {
+    _ <- Test.assertEquals(Path.relativeToExecutionPath(Nothing, "/a/b/c"), "/a/b/c")
+    _ <- Test.assertEquals(Path.relativeToExecutionPath(Just("a/b/c"), "d/e/f"), "a/b/c/d/e/f")
+    return Test.assertEquals(Path.relativeToExecutionPath(Just("."), "/a/b/c"), "/a/b/c")
+  },
+)
+Test.test("relative", () => Test.assertEquals(Path.relative("a/b/c"), "a/b/c"))
