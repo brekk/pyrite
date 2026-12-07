@@ -1,10 +1,8 @@
 import type { FoolsError, Snapshot } from "@/Snapshot"
 
-import Dict from "Dictionary"
 import FilePath from "FilePath"
 import List from "List"
 import { Just } from "Maybe"
-import Process from "Process"
 import Test from "Test"
 import Wish from "Wish"
 
