@@ -1,5 +1,5 @@
 {
-  "buildHash": "3fb02556816ad3bcf8d46fce27e8537d",
+  "buildHash": "d7f6b1426079a2d003a89e05e574d3fa",
   "jsApi": {
     "apiInstances": [],
     "apiAliases": {},
@@ -13,6 +13,7 @@
       "src/Snapshot.mad#path": "Snapshot -> String",
       "src/Log.mad#jsonSnapshotDetail": "Json a => String -> a -> a",
       "src/Log.mad#jsonSnapshotGood": "Json a => String -> a -> a",
+      "testAsync": "(Eq a, Show a) => Wish a Snapshot -> Wish TestResult TestResult",
       "src/Log.mad#jsonSnapshot": "Json a => String -> a -> a",
       "src/Log.mad#jsonSnapshotBad": "Json a => String -> a -> a",
       "src/Snapshot.mad#equals": "String -> Snapshot -> Boolean",
@@ -34,6 +35,7 @@
       "src/Log.mad#jsonPyrite": "Json a => String -> a -> a",
       "src/Log.mad#jsonTestDetail": "Json a => String -> a -> a",
       "src/Path.mad#relative": "String -> String",
+      "test": "Snapshot -> Wish TestResult TestResult",
       "src/Snapshot.mad#checkCorrect": "String -> Snapshot -> Wish FoolsError #[Boolean, String]",
       "src/Snapshot.mad#create": "String -> String -> Snapshot",
       "src/Snapshot.mad#setBody": "String -> Snapshot -> Snapshot",
@@ -71,6 +73,7 @@
       "src/Snapshot.mad#path": "Snapshot -> String",
       "src/Log.mad#jsonSnapshotDetail": "Json a => String -> a -> a",
       "src/Log.mad#jsonSnapshotGood": "Json a => String -> a -> a",
+      "testAsync": "(Eq a, Show a) => Wish a Snapshot -> Wish TestResult TestResult",
       "src/Log.mad#jsonSnapshot": "Json a => String -> a -> a",
       "src/Log.mad#jsonSnapshotBad": "Json a => String -> a -> a",
       "src/Snapshot.mad#equals": "String -> Snapshot -> Boolean",
@@ -92,6 +95,7 @@
       "src/Log.mad#jsonPyrite": "Json a => String -> a -> a",
       "src/Log.mad#jsonTestDetail": "Json a => String -> a -> a",
       "src/Path.mad#relative": "String -> String",
+      "test": "Snapshot -> Wish TestResult TestResult",
       "src/Snapshot.mad#checkCorrect": "String -> Snapshot -> Wish FoolsError #[Boolean, String]",
       "src/Snapshot.mad#create": "String -> String -> Snapshot",
       "src/Snapshot.mad#setBody": "String -> Snapshot -> Snapshot",
@@ -116,5 +120,5 @@
       ]
     }
   },
-  "versionHash": "e6be6003562199c0077d9e161a2b0193"
+  "versionHash": "06ed58a0080308e1635633c2fd9a56a3"
 }
