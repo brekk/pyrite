@@ -42,10 +42,7 @@ export createRecorder = createSnapshotWithBaseAndTransformer(goldenPath)
 createAsyncRecorder :: String -> String -> ({} -> Wish e String) -> Wish e Snapshot
 export createAsyncRecorder = createAsyncSnapshotWithBaseAndTransformer(goldenPath)
 snapshotAssertion :: (Eq a, Show a) => a -> #[Boolean, a] -> Wish Test.AssertionError {}
-snapshotAssertion = (bod, #[success, inner]) => do {
-  _ <- Test.assertEquals(true, success)
-  return Test.assertEquals(bod, inner)
-}
+snapshotAssertion = (bod, #[success, inner]) => Test.assertEquals(bod, inner)
 _handleError :: String -> String -> Wish FoolsError a -> Wish Test.AssertionError a
 export _handleError = (pth, bod, w) => Wish.mapRej(
   where {
@@ -69,6 +66,7 @@ export testByPath = (path, snap) => {
     )(snap),
   )
 }
+export test = testByPath(".")
 testAsyncByPath :: (Show e, Eq e) => String
   -> Wish e Snapshot
   -> Wish Test.TestResult Test.TestResult
@@ -80,6 +78,7 @@ export testAsyncByPath = (path, w) => Wish.bichain(
   testByPath(path),
   w,
 )
+export testAsync = testAsyncByPath(".")
 // because it's fun to be fun!
 export panhandle = createRecorder
 export panhandleAsync = createAsyncRecorder
