@@ -19,7 +19,6 @@ THE_BAD_PATH = BAD_PATHS.oreo
 //   makeABadFile,
 //   _Test.elide,
 // )(THE_BAD_PATH)
-stripAnsi = String.replace("\\u001b\\[[0-9;]*m", "")
 // Test.test("smoke test", () => { return Test.assertEquals(CWD, ".") })
 // Test.test("smoke test", () => { return Test.assertEquals(Dict.get("cwd", Process.Env), Nothing) })
 THE_PATH = "./golden"
@@ -73,7 +72,10 @@ Test.test(
     ),
   )(Wish.bad(Snap.CannotRead)),
 )
-// /*
+#iftarget js
+// we're wrapping this test with JS only, 'cause `stripAnsi` doesn't work in LLVM mode as written
+// However, if you run it without the iftarget wrapping, it _would_ pass aside from comparing string
+stripAnsi = String.replace("\\u001b\\[[0-9;]*m", "")
 Test.test(
   "Snapshot.testByPath - should fail on an example file which doesn't match",
   () => do {
@@ -93,12 +95,14 @@ Test.test(
           show,
           stripAnsi,
           Test.assertEquals(
-            `Failure("pyrite: ./false-gold/oreo.txt", "× pyrite: ./false-gold/oreo.txt\\n  expected:\\n    \\"161731331235197141430241122625902022211561281827292810\\"\\n  actual:\\n    \\"the value here isn't the same\\\\n\\"\\n")`,
+            `Failure("pyrite: ./false-gold/oreo.txt", "× pyrite: ./false-gold/oreo.txt\\n  expected:\\n    \\"${
+              blah
+            }\\"\\n  actual:\\n    \\"the value here isn't the same\\\\n\\"\\n")`,
           ),
         ),
       ),
     )(snap)
   },
 )
-// */
+#endif
 afterAll = removeTemporaryFixtures
