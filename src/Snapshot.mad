@@ -48,32 +48,30 @@ equals :: String -> Snapshot -> Boolean
 export equals = _modbod(Fn.equals)
 export type FoolsError = CannotWrite(String, String) | CannotRead
 ofPair = (a, b) => #[a, b]
-resolve :: String -> Snapshot -> String
-resolve = (base, snap) => _Path.relativeToExecutionPath(Just(base), path(snap))
+relative :: String -> Snapshot -> String
+relative = (base, snap) => _Path.relativeToExecutionPath(Just(base), path(snap))
 toFileRelativeToPath :: String -> Snapshot -> Wish FoolsError #[Boolean, String]
 export toFileRelativeToPath = (base, snap) => pipe(
-  resolve(base),
+  relative(base),
   _File._writeFileWithRecursivePath(true, $, body(snap)),
   map(Fn.always(#[true, body(snap)])),
   Wish.mapRej(Fn.always(CannotWrite(path(snap), body(snap)))),
 )(snap)
 sourceOfFileMatchesSnap :: String -> String -> Snapshot -> Wish FoolsError #[Boolean, String]
-export sourceOfFileMatchesSnap = (base, bod, snap) => pipe(
-  resolve(base),
+export sourceOfFileMatchesSnap = (base, expected, snap) => pipe(
+  relative(base),
   File.read,
   bimap(
-    pipe(
-      Fn.always(CannotRead),
-    ),
+    Fn.always(CannotRead),
     (v) => pipe(
-      Fn.equals(bod),
+      Fn.equals(expected),
       ofPair($, v),
     )(v),
   ),
 )(snap)
 exists :: (Show e, Eq e) => String -> Snapshot -> Wish e Boolean
 export exists = (base, snap) => pipe(
-  resolve(base),
+  relative(base),
   _File.exists,
 )(snap)
 checkCorrect :: String -> Snapshot -> Wish FoolsError #[Boolean, String]
@@ -91,10 +89,7 @@ resnapByPath :: String -> Snapshot -> Wish FoolsError #[Boolean, String]
 export resnapByPath = (_path, snap) => do {
   e <- exists(_path, snap)
   return if (!e) {
-    pipe(
-      Log.env.snapshotGood("didn't exist"),
-      toFileRelativeToPath(_path),
-    )(snap)
+    toFileRelativeToPath(_path, snap)
   } else {
     checkCorrect(_path, snap)
   }

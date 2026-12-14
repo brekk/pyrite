@@ -30,10 +30,13 @@ export makeABadFile = (path) => do {
   blah = pipe(
     List.range(0),
     Random.shuffle($, seeded),
+    Random.shuffle($, seeded),
+    Random.shuffle($, seeded),
+    Random.shuffle($, seeded),
     map(show),
     String.join(""),
     Log.env.snapshot("writing to the bad file"),
-  )(10)
+  )(32)
   return pipe(
     Path.relativeToExecutionPath(Just(CWD)),
     Log.env.test("PATH"),

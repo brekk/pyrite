@@ -7,8 +7,8 @@
   },
   "dependencies": [
     {
-      "minVersion": "1.0.3",
-      "url": "https://github.com/brekk/party-bus/archive/refs/tags/v1.0.3.zip",
+      "minVersion": "1.0.4",
+      "url": "https://github.com/brekk/party-bus/archive/refs/tags/v1.0.4.zip",
       "description": "PartyBus"
     }
   ]

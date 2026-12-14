@@ -67,19 +67,22 @@ Test.test(
     blah <- makeABadFile(badpath)
     snap = Snap.create(badpath, "test")
     v <- pipe(
-      Snap.sourceOfFileMatchesSnap(CWD, badpath),
+      Snap.sourceOfFileMatchesSnap(CWD, blah),
       Wish.mapRej((v) => Test.Error("matchesSnap?: " ++ badpath ++ " - " ++ show(v))),
     )(snap)
     return where(v) {
       #[bool, val] =>
-        Test.assertEquals(false, blah == val)
+        do {
+          Log.env.snapshot("COMPARING!", #[blah, val])
+          return Test.assertEquals(true, blah == val)
+        }
     }
   },
 )
 Test.test(
   "Snapshot.resnap",
   () => do {
-    path = BAD_PATHS.badpath
+    path = BAD_PATHS.badpath2
     blah <- makeABadFile(path)
     snap = Snap.create(path, "test")
     return pipe(

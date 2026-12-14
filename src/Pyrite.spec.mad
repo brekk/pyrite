@@ -9,10 +9,16 @@ import Wish from "Wish"
 import Log from "@/Log"
 import Pyrite from "@/Pyrite"
 import Snap from "@/Snapshot"
+import _Test from "@/Test"
 import { BAD_PATHS, CWD, makeABadFile, removeTemporaryFixtures } from "@/Test"
 
 
 
+THE_BAD_PATH = BAD_PATHS.oreo
+// beforeAll = () => pipe(
+//   makeABadFile,
+//   _Test.elide,
+// )(THE_BAD_PATH)
 stripAnsi = String.replace("\\u001b\\[[0-9;]*m", "")
 // Test.test("smoke test", () => { return Test.assertEquals(CWD, ".") })
 // Test.test("smoke test", () => { return Test.assertEquals(Dict.get("cwd", Process.Env), Nothing) })
@@ -44,9 +50,9 @@ Pyrite.testAsyncByPath(
   ),
 )
 Test.test(
-  "Pyrite._handleError - cannot write",
+  "Pyrite._handleSnapError - cannot write",
   () => pipe(
-    Pyrite._handleError("/path", "body massage"),
+    Pyrite._handleSnapError("/path", "body massage"),
     Wish.chainRej(
       pipe(
         show,
@@ -58,7 +64,7 @@ Test.test(
 Test.test(
   "Pyrite._handleError - cannot read",
   () => pipe(
-    Pyrite._handleError("/path", "body massage"),
+    Pyrite._handleSnapError("/path", "body massage"),
     Wish.chainRej(
       pipe(
         show,
@@ -71,12 +77,11 @@ Test.test(
 Test.test(
   "Snapshot.testByPath - should fail on an example file which doesn't match",
   () => do {
-    path = BAD_PATHS.oreo
-    blah <- makeABadFile(path)
-    snap = Snap.create(path, "the value here isn't the same")
+    blah <- makeABadFile(THE_BAD_PATH)
+    snap = Snap.create(THE_BAD_PATH, "the value here isn't the same")
+    Log.env.snapshot("checking the testByPath with a bad path", THE_BAD_PATH)
     return pipe(
-      Pyrite.testByPath(path),
-      Log.env.snapshot("XXXXXXX"),
+      Pyrite.testByPath(CWD),
       map(
         pipe(
           Log.env.snapshotGood("$$$$$"),
@@ -88,7 +93,7 @@ Test.test(
           show,
           stripAnsi,
           Test.assertEquals(
-            `Failure("pyrite: ./false-gold/oreo.txt", "× pyrite: ./false-gold/oreo.txt\\n  expected:\\n    the value here isn't the same\\n    \\n  actual:\\n    the value here isn't the same\\n    \\n")`,
+            `Failure("pyrite: ./false-gold/oreo.txt", "× pyrite: ./false-gold/oreo.txt\\n  expected:\\n    \\"161731331235197141430241122625902022211561281827292810\\"\\n  actual:\\n    \\"the value here isn't the same\\\\n\\"\\n")`,
           ),
         ),
       ),
@@ -96,5 +101,4 @@ Test.test(
   },
 )
 // */
-
 afterAll = removeTemporaryFixtures
