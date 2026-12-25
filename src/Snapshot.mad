@@ -2,6 +2,7 @@ import File from "File"
 import Fn from "Function"
 import { Just, Nothing } from "Maybe"
 import String from "String"
+import Tuple from "Tuple"
 import Wish from "Wish"
 
 import _File from "@/File"
@@ -78,9 +79,9 @@ checkCorrect :: String -> Snapshot -> Wish FoolsError #[Boolean, String]
 export checkCorrect = (base, snap) => {
   bod = body(snap)
   return pipe(
-    Log.env.snapshot("does exist"),
+    Log.tapped.snapshot("checking correctness", path),
     sourceOfFileMatchesSnap(base, bod),
-    map(Log.env.snapshot("correct?")),
+    map(Log.tapped.snapshot("correct?", Tuple.fst)),
   )(snap)
 }
 // the core functionality of our module

@@ -29,11 +29,6 @@ writeFileWithRecursivePath = (recursive, filePath, body) => pipe(
 export writeFile = writeFileWithRecursivePath(true)
 export exists = (p) => pipe(
   File.exists,
-  map(Log.env.file("exists")),
-  Wish.chainRej(
-    (v) => pipe(
-      Log.tapped.file("existence", (w) => #[v, w]),
-      Wish.good,
-    )(false),
-  ),
+  map(Log.env.file(`${p} exists:`)),
+  Wish.chainRej((_) => Wish.good(false)),
 )(p)

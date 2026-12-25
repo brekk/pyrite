@@ -1,15 +1,15 @@
 {
   "name": "pyrite",
-  "version": "6.0.0",
+  "version": "6.0.1",
   "main": "src/Pyrite.mad",
   "importAliases": {
     ".": "src"
   },
   "dependencies": [
     {
-      "minVersion": "1.0.4",
-      "url": "https://github.com/brekk/party-bus/archive/refs/tags/v1.0.4.zip",
-      "description": "PartyBus"
+      "description": "PartyBus",
+      "url": "https://github.com/brekk/party-bus/archive/refs/tags/v1.0.8.zip",
+      "minVersion": "1.0.8"
     }
   ]
 }
